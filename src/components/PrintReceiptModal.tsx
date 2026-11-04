@@ -31,10 +31,10 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
   return (
     <>
       {/* On-screen Modal View */}
-      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
           {/* Header */}
-          <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-400" />
               <h3 className="font-bold text-slate-100 text-sm">Invoice Created #{invoice.invoiceNo}</h3>
@@ -48,8 +48,8 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
           </div>
 
           {/* Receipt On-Screen Scrollable Container */}
-          <div className="p-6 overflow-y-auto flex-1 bg-slate-950/60 flex justify-center">
-            <div className="w-[80mm] bg-white text-slate-950 p-4 text-xs font-mono rounded shadow-lg border border-slate-300 select-text leading-tight">
+          <div className="p-3 sm:p-6 overflow-y-auto flex-1 bg-slate-950/60 flex justify-center touch-momentum">
+            <div className="w-[80mm] max-w-full bg-white text-slate-950 p-4 text-xs font-mono rounded shadow-lg border border-slate-300 select-text leading-tight">
               {/* Header */}
               <div className="text-center space-y-0.5 border-b border-slate-300 pb-2">
                 <div className="flex justify-center mb-2">
@@ -167,34 +167,34 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-3 shrink-0">
+          <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 shrink-0">
             <button
               onClick={onClose}
-              className="py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300"
+              className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 flex-1 sm:flex-initial text-center justify-center"
             >
               Close
             </button>
             {onPrintUsb && (
               <button
                 onClick={onPrintUsb}
-                className="py-2 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-black text-white flex items-center gap-1.5 shadow-lg shadow-emerald-950/60"
+                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-black text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/60 flex-1 sm:flex-initial"
               >
                 <Zap className="w-4 h-4 text-amber-300" />
-                <span>Direct USB Print ({detectedPrinter?.name || 'TVSE'})</span>
+                <span>USB ({detectedPrinter?.name || 'TVSE'})</span>
               </button>
             )}
             {onPrintSerial && (
               <button
                 onClick={onPrintSerial}
-                className="py-2 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white flex items-center gap-1.5 shadow"
+                className="py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow flex-1 sm:flex-initial"
               >
                 <Printer className="w-4 h-4" />
-                <span>Raw Serial Print</span>
+                <span>Serial</span>
               </button>
             )}
             <button
               onClick={handleBrowserPrint}
-              className="py-2 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950 flex items-center gap-1.5 shadow-md shadow-cyan-950"
+              className="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-bold text-slate-950 flex items-center justify-center gap-1.5 shadow-md shadow-cyan-950 flex-1 sm:flex-initial"
             >
               <Printer className="w-4 h-4" />
               <span>Print (Browser)</span>

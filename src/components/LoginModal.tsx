@@ -119,13 +119,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[92dvh] overflow-y-auto touch-momentum animate-in fade-in zoom-in duration-150">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             {mode === 'login' ? <LogIn className="w-5 h-5 text-cyan-400" /> : <UserPlus className="w-5 h-5 text-amber-400" />}
-            <h3 className="font-bold text-slate-100 text-base">
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">
               {mode === 'login' ? 'Staff & Admin Login' : 'Create New Account'}
             </h3>
           </div>
@@ -159,7 +159,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {/* Admin Email Notice */}
           <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1">
             <div className="flex items-center gap-1.5 font-bold text-amber-400">
@@ -265,12 +265,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <div className="text-[10px] uppercase font-bold text-slate-500 text-center tracking-wider">
               Select Account to Login
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleSelectAdminRole}
                 disabled={loading}
-                className="py-2 px-3 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 border border-amber-800/80 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                className="py-2.5 px-3 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 border border-amber-800/80 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
                 <span>Admin (Password Required)</span>
@@ -279,7 +279,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="button"
                 onClick={handleSelectWorkerRole}
                 disabled={loading}
-                className="py-2 px-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800/80 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                className="py-2.5 px-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-800/80 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
               >
                 <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Worker Cashier</span>

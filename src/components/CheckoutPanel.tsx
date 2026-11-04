@@ -96,10 +96,11 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               type="number"
               min="0"
               step="0.01"
+              inputMode="decimal"
               placeholder="0.00"
               value={overallDiscountValue || ''}
               onChange={(e) => onSetOverallDiscount(parseFloat(e.target.value) || 0, overallDiscountType)}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg p-1.5 font-mono font-bold text-amber-300 text-xs outline-none"
+              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg p-2 font-mono font-bold text-amber-300 text-xs outline-none"
             />
             {totals.overallDiscountAmount > 0 && (
               <span className="font-mono font-bold text-amber-400 shrink-0">
@@ -137,7 +138,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
       {/* Prominent High-Visibility Grand Total Box */}
       <div className="mx-4 p-4 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 border-2 border-cyan-500/40 shadow-inner text-center">
         <div className="text-xs font-bold uppercase tracking-widest text-cyan-300">Net Grand Total</div>
-        <div className="text-4xl font-black font-mono text-white tracking-tight my-1 text-cyan-40">
+        <div className="text-3xl sm:text-4xl font-black font-mono text-white tracking-tight my-1 text-cyan-40">
           ₹{totals.grandTotal.toLocaleString('en-IN')}
         </div>
         {totals.totalDiscount > 0 && (
@@ -157,7 +158,7 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
             <button
               key={mode}
               onClick={() => onSetPaymentMode(mode)}
-              className={`py-2 px-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition ${
+              className={`py-2.5 px-3 min-h-[50px] rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 active:scale-95 transition ${
                 paymentMode === mode
                   ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-950/50'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
@@ -178,10 +179,11 @@ export const CheckoutPanel: React.FC<CheckoutPanelProps> = ({
               <label className="text-xs font-bold text-slate-400">Cash Received (₹):</label>
               <input
                 type="number"
+                inputMode="decimal"
                 placeholder="0.00"
                 value={cashTendered}
                 onChange={(e) => onSetCashTendered(e.target.value)}
-                className="w-28 bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-lg py-1 px-2 text-right font-mono font-bold text-sm text-amber-300 outline-none"
+                className="w-32 bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-lg py-1.5 px-2.5 text-right font-mono font-bold text-sm text-amber-300 outline-none"
               />
             </div>
             {cashNum > 0 && (

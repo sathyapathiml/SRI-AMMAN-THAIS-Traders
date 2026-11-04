@@ -41,30 +41,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg max-h-[92dvh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in duration-150 touch-momentum">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2">
             {isEstimate ? <FileText className="w-5 h-5 text-cyan-400" /> : <CheckCircle className="w-5 h-5 text-emerald-400" />}
-            <h3 className="font-bold text-slate-100 text-base">
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">
               {isEstimate ? 'Print Proforma Estimate / Quotation' : 'Complete Payment & Print Receipt'}
             </h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {/* Summary Box */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
             <div>
-              <div className="text-xs text-slate-400 uppercase font-bold tracking-wider">
+              <div className="text-[11px] sm:text-xs text-slate-400 uppercase font-bold tracking-wider">
                 {isEstimate ? 'Total Estimated Value' : 'Payable Amount'}
               </div>
-              <div className="text-2xl font-black font-mono text-cyan-400 mt-0.5">₹{totals.grandTotal.toLocaleString('en-IN')}</div>
-              <div className="text-xs text-slate-400 mt-1 flex items-center gap-2">
+              <div className="text-xl sm:text-2xl font-black font-mono text-cyan-400 mt-0.5">₹{totals.grandTotal.toLocaleString('en-IN')}</div>
+              <div className="text-[11px] sm:text-xs text-slate-400 mt-1 flex items-center gap-2">
                 <span>Mode: <strong className="text-white">{paymentMode}</strong></span>
                 <span>•</span>
                 <span>Items: <strong className="text-white">{totals.itemCount} ({totals.totalQty} pcs)</strong></span>
@@ -72,9 +72,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {paymentMode === 'Cash' && cashNum > 0 && !isEstimate && (
-              <div className="text-right border-l border-slate-800 pl-4">
-                <div className="text-[11px] text-slate-400">Change Return</div>
-                <div className="text-lg font-bold font-mono text-emerald-400">₹{changeDue.toFixed(2)}</div>
+              <div className="text-right border-l border-slate-800 pl-3 sm:pl-4">
+                <div className="text-[10px] sm:text-[11px] text-slate-400">Change Return</div>
+                <div className="text-base sm:text-lg font-bold font-mono text-emerald-400">₹{changeDue.toFixed(2)}</div>
               </div>
             )}
           </div>
@@ -98,10 +98,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <Phone className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
               <input
                 type="tel"
+                inputMode="tel"
                 placeholder="Mobile Number (10 digits)"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white outline-none"
+                className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white outline-none font-mono"
               />
             </div>
           </div>

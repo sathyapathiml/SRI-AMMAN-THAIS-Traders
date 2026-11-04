@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    @apply bg-slate-950 text-slate-100 font-sans antialiased select-none min-h-screen overflow-hidden;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
+  body {
+    @apply bg-slate-950 text-slate-100 font-sans antialiased select-none min-h-screen;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Mobile Touch & Safe Area Utilities */
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+.touch-momentum {
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Custom scrollbars for high-speed counter table */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {

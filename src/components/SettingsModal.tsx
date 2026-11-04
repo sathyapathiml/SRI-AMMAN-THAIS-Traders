@@ -135,13 +135,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-cyan-400" />
-            <h3 className="font-bold text-slate-100 text-base">Store & ESC/POS Printer Settings</h3>
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Store & ESC/POS Printer Settings</h3>
           </div>
           <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
@@ -152,7 +152,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
           <button
             onClick={() => setActiveTab('store')}
-            className={`flex-1 py-2.5 px-4 font-bold text-xs flex items-center justify-center gap-2 border-b-2 transition ${
+            className={`flex-1 py-2.5 px-3 sm:px-4 font-bold text-xs flex items-center justify-center gap-2 border-b-2 transition ${
               activeTab === 'store'
                 ? 'border-cyan-400 text-cyan-400 bg-slate-900'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -163,19 +163,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('printer')}
-            className={`flex-1 py-2.5 px-4 font-bold text-xs flex items-center justify-center gap-2 border-b-2 transition ${
+            className={`flex-1 py-2.5 px-3 sm:px-4 font-bold text-xs flex items-center justify-center gap-2 border-b-2 transition ${
               activeTab === 'printer'
                 ? 'border-emerald-400 text-emerald-400 bg-slate-900'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
             <Printer className="w-4 h-4" />
-            <span>Web Serial & ESC/POS Hardware</span>
+            <span>Hardware Printer</span>
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSaveAll} className="p-6 overflow-y-auto flex-1 space-y-4">
+        <form onSubmit={handleSaveAll} className="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-4 touch-momentum">
           {statusMsg && (
             <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in">
               <CheckCircle className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-400 mb-1">Address Line 1</label>
                   <input
@@ -231,7 +231,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-400 mb-1">Phone Number(s)</label>
                   <input
@@ -254,7 +254,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-400 mb-1">Invoice Prefix</label>
                   <input
@@ -293,14 +293,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="space-y-4 text-xs">
               {/* Detected Windows USB Thermal Printer Banner */}
               {detectedPrinter ? (
-                <div className="p-3.5 bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/60 rounded-xl border border-emerald-500/50 space-y-2.5">
-                  <div className="flex items-center justify-between">
+                <div className="p-3 sm:p-3.5 bg-gradient-to-r from-emerald-950/60 via-slate-900 to-cyan-950/60 rounded-xl border border-emerald-500/50 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
                         <Printer className="w-5 h-5" />
                       </div>
                       <div>
-                        <div className="font-extrabold text-white text-sm flex items-center gap-2">
+                        <div className="font-extrabold text-white text-sm flex flex-wrap items-center gap-2">
                           <span>{detectedPrinter.name}</span>
                           <span className="text-[10px] px-2 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold border border-emerald-500/40">
                             Port: {detectedPrinter.port}
@@ -328,7 +328,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setStatusMsg('TVS RP-3200 Lite USB configuration active!');
                         setTimeout(() => setStatusMsg(''), 3000);
                       }}
-                      className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-lg text-xs transition shadow flex items-center gap-1 shrink-0"
+                      className="w-full sm:w-auto justify-center px-3 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-lg text-xs transition shadow flex items-center gap-1 shrink-0"
                     >
                       <Zap className="w-3.5 h-3.5" />
                       <span>Use This Printer</span>
@@ -344,15 +344,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               ) : (
                 <div className="p-3 bg-amber-950/30 rounded-xl border border-amber-500/40 text-amber-300 text-xs flex items-center gap-2">
-                  <Printer className="w-4 h-4 text-amber-400" />
+                  <Printer className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>Checking for connected Windows USB thermal printers...</span>
                 </div>
               )}
 
               {/* Thermal Output Methods */}
-              <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2.5">
+              <div className="p-3 sm:p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2.5">
                 <label className="block font-bold text-slate-300 text-xs">Choose Thermal Print Mode</label>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {/* Mode 1: Direct USB */}
                   <button
                     type="button"
@@ -414,8 +414,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Direct USB Test & Settings */}
               {printerForm.printMode === 'usb' && (
-                <div className="p-4 bg-slate-950 rounded-xl border border-emerald-500/40 space-y-3 animate-in fade-in">
-                  <div className="flex items-center justify-between">
+                <div className="p-3.5 sm:p-4 bg-slate-950 rounded-xl border border-emerald-500/40 space-y-3 animate-in fade-in">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
                       <div className="font-bold text-white text-sm">Direct USB Thermal Printing</div>
                       <div className="text-slate-400 text-[11px]">
@@ -425,14 +425,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={handleUsbTestPrint}
-                      className="py-2 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow"
+                      className="w-full sm:w-auto justify-center py-2 px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow"
                     >
                       <Printer className="w-4 h-4" />
                       <span>Send USB Test Print</span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
                     <label className="flex items-center gap-2 font-bold text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
@@ -457,8 +457,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Serial Connection Settings */}
               {printerForm.printMode === 'serial' && (
-                <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between">
+                <div className="p-3.5 sm:p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-4 animate-in fade-in">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
                       <div className="font-bold text-slate-200 text-sm">USB / COM Port Pairing</div>
                       <div className="text-slate-400 text-[11px]">
@@ -470,14 +470,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={handleConnectPort}
-                      className="py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 shadow"
+                      className="w-full sm:w-auto justify-center py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 shadow"
                     >
                       <Printer className="w-4 h-4" />
                       <span>Select Serial Port</span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-bold text-slate-400 mb-1">Serial Baud Rate</label>
                       <select
@@ -530,17 +530,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           )}
 
-          <div className="pt-4 flex justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex flex-wrap sm:flex-nowrap justify-end gap-2.5 sm:gap-3 border-t border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300"
+              className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 flex-1 sm:flex-initial text-center justify-center"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-cyan-950"
+              className="py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-950 flex-1 sm:flex-initial"
             >
               <Save className="w-4 h-4" />
               <span>Save Settings</span>

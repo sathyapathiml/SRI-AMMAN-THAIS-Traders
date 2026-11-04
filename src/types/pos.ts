@@ -29,6 +29,7 @@ export interface CartLineItem {
   id: string;
   itemCode: string;
   itemName: string;
+  category?: string;
   mrp: number;
   qty: number;
   stockQty: number;

@@ -27,7 +27,8 @@ import {
   ShoppingCart,
   Layers,
   Filter,
-  Check
+  Check,
+  Menu
 } from 'lucide-react';
 
 interface HeaderBarProps {
@@ -126,6 +127,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const [customCategory, setCustomCategory] = useState('General');
   const itemRefs = React.useRef<(HTMLDivElement | null)[]>([]);
   const customPriceInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Unique list of categories in inventory for category-wise quick selection
   const categories = React.useMemo(() => {
@@ -353,21 +355,21 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const isAdmin = currentUser?.role === 'admin';
 
   return (
-    <header className="bg-slate-900 border-b border-slate-800 px-3 py-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 select-none shrink-0 shadow-md">
+    <header className="bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 py-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-2.5 select-none shrink-0 shadow-md">
       {/* Top Row on Mobile: Logo & Controls */}
       <div className="flex items-center justify-between gap-2">
         {/* Brand & Store Logo */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
           <img
             src={LOGO_DATA_URI}
             alt="SRI AMMAN THAIS Traders Logo"
-            className="w-10 h-10 md:w-12 md:h-12 rounded-xl object-contain shadow-lg border border-amber-500/40 bg-slate-950 p-0.5"
+            className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-xl object-contain shadow-lg border border-amber-500/40 bg-slate-950 p-0.5 shrink-0"
           />
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-sm md:text-lg font-black tracking-tight text-white flex items-center gap-1">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-xs sm:text-sm md:text-lg font-black tracking-tight text-white flex items-center gap-1 truncate">
                 SRI AMMAN THAIS <span className="text-amber-400">Traders</span>
-                <span className="text-[10px] md:text-xs px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">v3.0</span>
+                <span className="text-[9px] md:text-xs px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">v3.0</span>
               </h1>
               {lanConnected ? (
                 <span className="text-[9px] md:text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold border border-emerald-500/30 flex items-center gap-1">
@@ -380,24 +382,43 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </span>
               )}
             </div>
-            <p className="hidden sm:block text-xs text-amber-300/80 font-semibold tracking-wide">Whole Sale & Retail Crackers Superstore</p>
+            <p className="hidden sm:block text-xs text-amber-300/80 font-semibold tracking-wide truncate">Whole Sale & Retail Crackers Superstore</p>
           </div>
         </div>
 
-        {/* Mobile Quick Auth Badge */}
-        <div className="flex md:hidden items-center gap-1">
-          {currentUser ? (
-            <button onClick={onLogout} className="px-2 py-1 bg-slate-950 rounded-lg border border-slate-800 text-[10px] font-bold text-slate-300 flex items-center gap-1">
-              {isAdmin ? <ShieldCheck className="w-3.5 h-3.5 text-amber-400" /> : <UserCheck className="w-3.5 h-3.5 text-emerald-400" />}
-              <span>{currentUser.username.split(' ')[0]}</span>
-              <LogOut className="w-3 h-3 text-red-400 ml-1" />
+        {/* Mobile Top Controls: Wholesale/Retail Switch & Hamburger Menu */}
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          {/* Quick Price Tier Toggle */}
+          <div className="bg-slate-950 p-0.5 rounded-xl border border-slate-800 flex items-center">
+            <button
+              type="button"
+              onClick={() => onTogglePriceTier('retail')}
+              className={`px-2 py-1 rounded-lg font-bold text-[10px] transition ${
+                priceTier === 'retail' ? 'bg-cyan-500 text-slate-950 font-black shadow' : 'text-slate-400'
+              }`}
+            >
+              Retail
             </button>
-          ) : (
-            <button onClick={onOpenLoginModal} className="px-2 py-1 bg-amber-500 text-slate-950 font-bold rounded-lg text-[10px] flex items-center gap-1">
-              <UserIcon className="w-3.5 h-3.5" />
-              <span>Login</span>
+            <button
+              type="button"
+              onClick={() => onTogglePriceTier('wholesale')}
+              className={`px-2 py-1 rounded-lg font-bold text-[10px] transition ${
+                priceTier === 'wholesale' ? 'bg-purple-500 text-white font-black shadow' : 'text-slate-400'
+              }`}
+            >
+              Wholesale
             </button>
-          )}
+          </div>
+
+          {/* Mobile Hamburger Menu Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 flex items-center justify-center active:scale-95 transition"
+            title="Open Menu"
+          >
+            <Menu className="w-4 h-4 text-amber-400" />
+          </button>
         </div>
       </div>
 
@@ -496,7 +517,40 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
         {/* Wide View Auto-complete Dropdown Panel with Multi-Select */}
         {isOpen && (
-          <div className="absolute left-0 right-0 md:w-[780px] lg:w-[920px] md:-left-36 lg:-left-56 top-full mt-1.5 bg-slate-900 border-2 border-cyan-500/50 rounded-2xl shadow-2xl overflow-hidden z-50 flex flex-col max-h-[75vh] backdrop-blur-md">
+          <div className="fixed inset-0 z-50 md:absolute md:inset-auto md:left-0 md:right-0 md:w-[780px] lg:w-[920px] md:-left-36 lg:-left-56 md:top-full mt-0 md:mt-1.5 bg-slate-900 md:border-2 border-cyan-500/50 rounded-none md:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[100dvh] md:max-h-[75vh] backdrop-blur-md">
+            {/* Mobile In-Catalog Search & Close Bar */}
+            <div className="md:hidden bg-slate-950 px-3 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 safe-pt">
+              <div className="flex items-center gap-2 flex-1">
+                <Search className="w-4 h-4 text-cyan-400 shrink-0" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search code or cracker name..."
+                  className="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none font-semibold"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => { setQuery(''); setItemQuantities({}); }}
+                    className="p-1 text-slate-400 hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  if (searchInputRef.current) searchInputRef.current.blur();
+                }}
+                className="py-1 px-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs shrink-0"
+              >
+                Close
+              </button>
+            </div>
+
             {/* Header: Category Filter Pills */}
             <div className="bg-slate-950/90 px-3 py-2 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
               <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1 shrink-0 mr-1">
@@ -824,7 +878,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
             {/* Sticky Bottom Action Bar for Multi-Item Adding */}
             {selectedItemIds.size > 0 && (
-              <div className="bg-slate-950 px-4 py-3 border-t-2 border-emerald-500/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-2xl shrink-0">
+              <div className="bg-slate-950 px-4 py-3 border-t-2 border-emerald-500/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-2xl shrink-0 safe-pb">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
                     <ShoppingCart className="w-4 h-4" />
@@ -862,7 +916,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
             {/* Sticky Bottom Helper Bar when no checkboxes selected */}
             {selectedItemIds.size === 0 && (
-              <div className="bg-slate-950/95 px-4 py-2.5 border-t border-slate-800 flex items-center justify-between gap-3 text-xs shrink-0">
+              <div className="bg-slate-950/95 px-4 py-2.5 border-t border-slate-800 flex items-center justify-between gap-3 text-xs shrink-0 safe-pb">
                 <div className="text-slate-400 text-[11px] hidden sm:flex items-center gap-1.5">
                   <span className="text-slate-300 font-bold">Items stay on screen</span> as you add them. When finished, click <strong>Done / View Bill</strong> or press <strong>Esc</strong>.
                 </div>
@@ -896,8 +950,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         )}
       </div>
 
-      {/* Right Toolbar Actions (Horizontal Scrollable on Mobile) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+      {/* Right Toolbar Actions (Desktop Only - on Mobile everything is in Hamburger Drawer) */}
+      <div className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
         {/* User Auth Profile Pill (Desktop) */}
         {currentUser ? (
           <div className="hidden md:flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 shrink-0">
@@ -1061,6 +1115,153 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
         </button>
       </div>
+
+      {/* Mobile Hamburger Navigation Drawer */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden bg-slate-950/80 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
+          <div className="w-[85vw] max-w-xs bg-slate-900 border-l border-slate-800 h-full p-4 flex flex-col justify-between shadow-2xl overflow-y-auto safe-pb touch-momentum">
+            <div className="space-y-3.5">
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <img src={LOGO_DATA_URI} alt="Logo" className="w-8 h-8 rounded-lg object-contain bg-slate-950 p-0.5 border border-amber-500/30" />
+                  <div>
+                    <div className="text-xs font-black text-white">SRI AMMAN THAIS</div>
+                    <div className="text-[10px] text-amber-400 font-bold">Menu & Operations</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* User Profile Card */}
+              {currentUser ? (
+                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {isAdmin ? <ShieldCheck className="w-5 h-5 text-amber-400" /> : <UserCheck className="w-5 h-5 text-emerald-400" />}
+                    <div>
+                      <div className="text-xs font-bold text-white flex items-center gap-1">
+                        <span>{currentUser.username}</span>
+                        <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold ${isAdmin ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
+                          {isAdmin ? 'ADMIN' : 'WORKER'}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-mono">{currentUser.email}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="p-1.5 rounded-lg text-red-400 hover:bg-slate-800"
+                    title="Logout"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onOpenLoginModal();
+                  }}
+                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow"
+                >
+                  <UserIcon className="w-4 h-4" />
+                  <span>Staff Login</span>
+                </button>
+              )}
+
+              {/* Navigation Action Buttons */}
+              <div className="space-y-1.5 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onNewBill(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center gap-2.5"
+                >
+                  <RotateCcw className="w-4 h-4 text-cyan-400" />
+                  <span>New Bill (Clear Active Cart)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onOpenHeldBills(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <PauseCircle className="w-4 h-4 text-amber-400" />
+                    <span>Held Bills</span>
+                  </div>
+                  {heldBillsCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px]">
+                      {heldBillsCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onOpenInventory(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center gap-2.5"
+                >
+                  <Package className="w-4 h-4 text-emerald-400" />
+                  <span>Inventory Stock ({inventory.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onOpenHistory(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center gap-2.5"
+                >
+                  <History className="w-4 h-4 text-purple-400" />
+                  <span>Bills History & Reprint</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onOpenPettyExpenses(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center gap-2.5"
+                >
+                  <Wallet className="w-4 h-4 text-rose-400" />
+                  <span>Petty Cash Expenses</span>
+                </button>
+
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileMenuOpen(false); onOpenDayClosing(); }}
+                    className="w-full p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-2.5"
+                  >
+                    <Calculator className="w-4 h-4 text-amber-400" />
+                    <span>Z-Report Day Closing (Admin)</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileMenuOpen(false); onOpenSettings(); }}
+                  className="w-full p-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 flex items-center gap-2.5"
+                >
+                  <Printer className="w-4 h-4 text-cyan-400" />
+                  <span>Printer & System Settings</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="text-center pt-3 border-t border-slate-800 text-[10px] text-slate-500 font-mono">
+              SRI AMMAN THAIS POS • Mobile Edition
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

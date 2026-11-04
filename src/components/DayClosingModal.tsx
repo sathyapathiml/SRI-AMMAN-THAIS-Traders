@@ -79,13 +79,13 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Calculator className="w-5 h-5 text-amber-400" />
-            <h3 className="font-bold text-slate-100 text-base">Day-End Cash Register Closing (Z-Report)</h3>
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Day-End Cash Closing (Z-Report)</h3>
           </div>
           <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
@@ -94,13 +94,13 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
 
         {!isAdmin ? (
           /* WORKER RESTRICTION LOCK SCREEN */
-          <div className="p-8 text-center space-y-6 flex-1 flex flex-col items-center justify-center bg-slate-950/60">
-            <div className="w-16 h-16 rounded-2xl bg-amber-950/60 border border-amber-700/80 flex items-center justify-center shadow-xl shadow-amber-950/50">
-              <ShieldAlert className="w-10 h-10 text-amber-400 animate-bounce" />
+          <div className="p-6 sm:p-8 text-center space-y-5 flex-1 flex flex-col items-center justify-center bg-slate-950/60 touch-momentum">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-950/60 border border-amber-700/80 flex items-center justify-center shadow-xl shadow-amber-950/50">
+              <ShieldAlert className="w-8 h-8 sm:w-10 sm:h-10 text-amber-400 animate-bounce" />
             </div>
 
             <div className="max-w-md space-y-2">
-              <h4 className="text-xl font-extrabold text-white">Admin Authorization Required</h4>
+              <h4 className="text-lg sm:text-xl font-extrabold text-white">Admin Authorization Required</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Day-End Z-Report drawer balancing and register closing totals are restricted to <strong className="text-amber-400 font-mono">ADMIN</strong> accounts.
               </p>
@@ -115,17 +115,17 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 w-full max-w-xs">
               <button
                 onClick={onClose}
-                className="py-2.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs"
+                className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex-1 text-center justify-center"
               >
                 Return to Counter
               </button>
               {onOpenLoginModal && (
                 <button
                   onClick={() => { onClose(); onOpenLoginModal(); }}
-                  className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-950/50 flex items-center gap-1.5"
+                  className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-950/50 flex items-center justify-center gap-1.5 flex-1"
                 >
                   <UserCheck className="w-4 h-4" />
                   <span>Log In as Admin</span>
@@ -136,43 +136,44 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
         ) : (
           /* ADMIN UNLOCKED Z-REPORT CONTENT */
           <>
-            <div className="p-6 overflow-y-auto space-y-5 flex-1">
+            <div className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1 touch-momentum">
               {/* Summary Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="p-2.5 sm:p-3 bg-slate-950 rounded-xl border border-slate-800">
                   <div className="text-[10px] font-bold text-slate-400 uppercase">Total Sales</div>
-                  <div className="text-lg font-black text-cyan-400 mt-0.5 font-mono">₹{Math.round(totalRevenue)}</div>
-                  <div className="text-[10px] text-slate-500 font-mono">{invoices.length} Bills Billed</div>
+                  <div className="text-base sm:text-lg font-black text-cyan-400 mt-0.5 font-mono">₹{Math.round(totalRevenue)}</div>
+                  <div className="text-[10px] text-slate-500 font-mono">{invoices.length} Bills</div>
                 </div>
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                <div className="p-2.5 sm:p-3 bg-slate-950 rounded-xl border border-slate-800">
                   <div className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
                     <Banknote className="w-3 h-3 text-emerald-400" /> Cash Sales
                   </div>
-                  <div className="text-lg font-bold text-emerald-400 mt-0.5 font-mono">₹{Math.round(cashSales)}</div>
+                  <div className="text-base sm:text-lg font-bold text-emerald-400 mt-0.5 font-mono">₹{Math.round(cashSales)}</div>
                 </div>
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                <div className="p-2.5 sm:p-3 bg-slate-950 rounded-xl border border-slate-800">
                   <div className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
                     <QrCode className="w-3 h-3 text-cyan-400" /> Digital Sales
                   </div>
-                  <div className="text-sm font-bold text-cyan-300 mt-1 font-mono">UPI: ₹{Math.round(upiSales)}</div>
+                  <div className="text-xs sm:text-sm font-bold text-cyan-300 mt-1 font-mono">UPI: ₹{Math.round(upiSales)}</div>
                   <div className="text-[10px] text-slate-400 font-mono">Card: ₹{Math.round(cardSales)}</div>
                 </div>
-                <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
+                <div className="p-2.5 sm:p-3 bg-slate-950 rounded-xl border border-slate-800">
                   <div className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
                     <Wallet className="w-3 h-3 text-rose-400" /> Expenses
                   </div>
-                  <div className="text-lg font-bold text-rose-400 mt-0.5 font-mono">-₹{Math.round(totalPettyExpenses)}</div>
+                  <div className="text-base sm:text-lg font-bold text-rose-400 mt-0.5 font-mono">-₹{Math.round(totalPettyExpenses)}</div>
                 </div>
               </div>
 
               {/* Register Drawer Reconciliation Formula */}
-              <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-3">
+              <div className="p-3.5 sm:p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-3">
                 <h4 className="font-bold text-slate-200 text-xs uppercase tracking-wider">Cash Drawer Reconciliation</h4>
-                <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                   <div>
                     <label className="block text-slate-400 font-semibold mb-1">Opening Cash Drawer float (₹)</label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={openingCash}
                       onChange={(e) => setOpeningCash(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono font-bold text-white outline-none"
@@ -183,6 +184,7 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
                     <label className="block text-slate-400 font-semibold mb-1">Counted Actual Drawer Cash (₹) *</label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       placeholder="e.g. 5450"
                       value={actualDrawerCash}
                       onChange={(e) => setActualDrawerCash(e.target.value)}
@@ -219,17 +221,17 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
             </div>
 
             {/* Footer Actions */}
-            <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center shrink-0">
-              <div className="text-xs text-slate-400">
+            <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 shrink-0">
+              <div className="text-[11px] text-slate-400 hidden sm:block">
                 Z-Report print includes register balancing & financial ledger totals.
               </div>
-              <div className="flex gap-2">
-                <button onClick={onClose} className="py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+              <div className="flex gap-2 w-full sm:w-auto">
+                <button onClick={onClose} className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 flex-1 sm:flex-initial text-center justify-center">
                   Close
                 </button>
                 <button
                   onClick={handlePrintZReport}
-                  className="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-amber-950"
+                  className="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-amber-950 flex-1 sm:flex-initial"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print Z-Report</span>

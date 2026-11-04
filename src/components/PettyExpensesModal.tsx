@@ -44,13 +44,13 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
   const totalExpenses = expenses.reduce((acc, curr) => acc + curr.amount, 0);
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Wallet className="w-5 h-5 text-rose-400" />
-            <h3 className="font-bold text-slate-100 text-base">Petty Cash Expenses Tracker</h3>
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Petty Cash Expenses Tracker</h3>
           </div>
           <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
@@ -58,8 +58,8 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
         </div>
 
         {/* Expenses Form */}
-        <form onSubmit={handleSubmit} className="p-4 bg-slate-950/40 border-b border-slate-800 space-y-3 shrink-0">
-          <div className="grid grid-cols-2 gap-3">
+        <form onSubmit={handleSubmit} className="p-3.5 sm:p-4 bg-slate-950/40 border-b border-slate-800 space-y-3 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-400 mb-1">Expense Category *</label>
               <select
@@ -79,6 +79,7 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
               <input
                 type="number"
                 step="0.01"
+                inputMode="decimal"
                 required
                 placeholder="e.g. 150"
                 value={amount}
@@ -88,7 +89,7 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-400 mb-1">Staff / Person Name</label>
               <input
@@ -114,7 +115,7 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-950"
+              className="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950"
             >
               <Plus className="w-4 h-4" />
               <span>Record Expense</span>
@@ -123,10 +124,10 @@ export const PettyExpensesModal: React.FC<PettyExpensesModalProps> = ({
         </form>
 
         {/* Expenses List & Total */}
-        <div className="p-4 flex-1 overflow-y-auto space-y-2">
+        <div className="p-3.5 sm:p-4 flex-1 overflow-y-auto space-y-2 touch-momentum">
           <div className="flex justify-between items-center pb-2 border-b border-slate-800">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Recorded Expenses</span>
-            <span className="text-xs font-mono font-bold text-rose-400">Total Deducted: ₹{totalExpenses.toFixed(2)}</span>
+            <span className="text-xs font-mono font-bold text-rose-400">Total: ₹{totalExpenses.toFixed(2)}</span>
           </div>
 
           {expenses.length === 0 ? (

@@ -20,13 +20,13 @@ export const HeldBillsModal: React.FC<HeldBillsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <PauseCircle className="w-5 h-5 text-amber-400" />
-            <h3 className="font-bold text-slate-100 text-base">Held / Pending Bills ({heldBills.length})</h3>
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Held / Pending Bills ({heldBills.length})</h3>
           </div>
           <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
@@ -34,7 +34,7 @@ export const HeldBillsModal: React.FC<HeldBillsModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-4 overflow-y-auto flex-1 space-y-3">
+        <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-3 touch-momentum">
           {heldBills.length === 0 ? (
             <div className="py-12 text-center text-slate-500">
               <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-40" />
@@ -49,7 +49,7 @@ export const HeldBillsModal: React.FC<HeldBillsModalProps> = ({
               return (
                 <div
                   key={bill.id}
-                  className="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition flex items-center justify-between gap-4 group"
+                  className="p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -64,27 +64,29 @@ export const HeldBillsModal: React.FC<HeldBillsModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
+                  <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-900">
+                    <div className="text-left sm:text-right">
                       <div className="text-base font-extrabold font-mono text-cyan-400">₹{Math.round(grandTotal)}</div>
                     </div>
-                    <button
-                      onClick={() => {
-                        onRestoreBill(bill);
-                        onClose();
-                      }}
-                      className="py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md shadow-amber-950 transition"
-                    >
-                      <span>Resume</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => onDeleteHeldBill(bill.id)}
-                      className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition"
-                      title="Delete Held Bill"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          onRestoreBill(bill);
+                          onClose();
+                        }}
+                        className="py-2 px-3.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md shadow-amber-950 transition"
+                      >
+                        <span>Resume</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => onDeleteHeldBill(bill.id)}
+                        className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition"
+                        title="Delete Held Bill"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

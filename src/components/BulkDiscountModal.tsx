@@ -26,19 +26,19 @@ export const BulkDiscountModal: React.FC<BulkDiscountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[92dvh] overflow-y-auto touch-momentum animate-in fade-in zoom-in duration-150">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Tag className="w-5 h-5 text-amber-400" />
-            <h3 className="font-bold text-slate-100 text-base">Apply Blanket Discount To All</h3>
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Apply Blanket Discount To All</h3>
           </div>
           <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <p className="text-xs text-slate-400">
             This bulk action will overwrite the discount on every item currently added to the cashier cart.
           </p>
@@ -79,11 +79,12 @@ export const BulkDiscountModal: React.FC<BulkDiscountModalProps> = ({
             </label>
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.5"
               value={val}
               onChange={(e) => setVal(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl py-2 px-3 text-lg font-mono font-bold text-amber-300 outline-none"
+              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl py-2.5 px-3 text-lg font-mono font-bold text-amber-300 outline-none"
               autoFocus
             />
           </div>
@@ -101,7 +102,7 @@ export const BulkDiscountModal: React.FC<BulkDiscountModalProps> = ({
               className="w-2/3 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-950 transition"
             >
               <Check className="w-4 h-4" />
-              <span>Apply Discount To Cart</span>
+              <span>Apply Discount</span>
             </button>
           </div>
         </form>

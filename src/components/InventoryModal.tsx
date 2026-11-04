@@ -252,20 +252,20 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Package className="w-5 h-5 text-emerald-400" />
-            <h3 className="font-bold text-slate-100 text-base">Inventory & Stock Management</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">
-              {inventory.length} Products
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base">Inventory & Stock</h3>
+            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">
+              {inventory.length} Items
             </span>
             {selectedIds.length > 0 && (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 flex items-center gap-1">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 flex items-center gap-1">
                 <CheckSquare className="w-3.5 h-3.5" />
-                <span>{selectedIds.length} Items Selected for Bulk Edit</span>
+                <span>{selectedIds.length} Selected</span>
               </span>
             )}
           </div>
@@ -275,8 +275,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         </div>
 
         {/* Action Controls Bar */}
-        <div className="p-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 flex-1 max-w-md">
+        <div className="p-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 flex-1 w-full sm:w-auto max-w-md">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
               <input
@@ -540,15 +540,15 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         )}
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto overflow-x-auto p-2 sm:p-4 touch-momentum">
           {editingItem ? (
             /* Single Item Form */
-            <form onSubmit={handleFormSave} className="bg-slate-950 border border-slate-800 rounded-xl p-6 space-y-4 max-w-2xl mx-auto">
+            <form onSubmit={handleFormSave} className="bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-6 space-y-4 max-w-2xl mx-auto">
               <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-2">
                 {isAddingNew ? 'Create New Cracker Product' : `Edit Item: ${editingItem.itemName}`}
               </h4>
 
-              <div className="grid grid-cols-2 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                 <div>
                   <label className="block font-bold text-slate-400 mb-1">Item Barcode / Code *</label>
                   <input
@@ -575,7 +575,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   />
                 </div>
 
-                <div className="col-span-2">
+                <div className="col-span-1 sm:col-span-2">
                   <label className="block font-bold text-slate-400 mb-1">Product Title *</label>
                   <input
                     type="text"
@@ -590,6 +590,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <label className="block font-bold text-slate-400 mb-1">Selling Price (₹) *</label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="1"
                     required
@@ -603,6 +604,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <label className="block font-bold text-slate-400 mb-1">Wholesale Rate (₹)</label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="1"
                     value={editingItem.wholesalePrice || ''}
@@ -615,6 +617,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <label className="block font-bold text-slate-400 mb-1">Available Stock Qty *</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     required
                     value={editingItem.stockQty}
@@ -627,6 +630,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <label className="block font-bold text-slate-400 mb-1">Default Discount Value</label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     step="0.5"
                     value={editingItem.defaultDiscountValue}
@@ -651,6 +655,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   <label className="block font-bold text-slate-400 mb-1">Default GST Rate (%)</label>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     max="100"
                     value={editingItem.defaultGstRate}
@@ -659,7 +664,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-5">
+                <div className="flex items-center gap-2 pt-2 sm:pt-5">
                   <label className="flex items-center gap-2 font-bold text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
@@ -676,13 +681,13 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="py-2 px-4 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold"
+                  className="py-2.5 px-4 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase flex items-center gap-1 shadow"
+                  className="py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black uppercase flex items-center gap-1 shadow"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save Item</span>
@@ -691,7 +696,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
             </form>
           ) : (
             /* Table View with Checkboxes & Multi-Row Fast Inline Edit Support */
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="min-w-[700px] w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 bg-slate-950 text-[11px] font-extrabold uppercase text-slate-400 border-b border-slate-800 z-10">
                 <tr>
                   <th className="py-2.5 px-3 w-10 text-center">

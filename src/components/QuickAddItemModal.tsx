@@ -77,10 +77,10 @@ export const QuickAddItemModal: React.FC<QuickAddItemModalProps> = ({
   const categorySuggestions = existingCategories.filter(c => c && c !== 'All').slice(0, 8);
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border-2 border-cyan-500/50 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-slate-900 border-2 border-cyan-500/50 rounded-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-150 touch-momentum">
         {/* Header */}
-        <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 flex items-center justify-center">
               <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -100,7 +100,7 @@ export const QuickAddItemModal: React.FC<QuickAddItemModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
           {error && (
             <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs font-bold">
               {error}
@@ -141,6 +141,7 @@ export const QuickAddItemModal: React.FC<QuickAddItemModalProps> = ({
                   type="number"
                   step="any"
                   min="0.01"
+                  inputMode="decimal"
                   required
                   value={price}
                   onChange={(e) => {
@@ -160,6 +161,7 @@ export const QuickAddItemModal: React.FC<QuickAddItemModalProps> = ({
               <input
                 type="number"
                 min="1"
+                inputMode="numeric"
                 required
                 value={qty}
                 onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}

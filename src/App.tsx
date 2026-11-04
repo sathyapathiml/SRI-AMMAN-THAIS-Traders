@@ -141,6 +141,7 @@ export function App() {
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [quickAddInitialName, setQuickAddInitialName] = useState('');
   const [quickAddInitialQty, setQuickAddInitialQty] = useState(1);
+  const [mobileTab, setMobileTab] = useState<'cart' | 'checkout'>('cart');
 
   // Active printed invoice state
   const [createdInvoice, setCreatedInvoice] = useState<Invoice | null>(null);
@@ -893,47 +894,86 @@ export function App() {
         }}
       />
 
-      {/* Main Split POS View */}
-      <main className="flex-1 flex flex-col lg:flex-row gap-4 p-2 md:p-4 min-h-0 overflow-y-auto lg:overflow-hidden pb-16 lg:pb-4">
-        <BillingTable
-          cartItems={cartItems}
-          onUpdateQty={handleUpdateQty}
-          onUpdateDiscount={handleUpdateDiscount}
-          onUpdateGst={handleUpdateGst}
-          onRemoveItem={handleRemoveItem}
-          onOpenBulkDiscount={() => setIsBulkDiscountOpen(true)}
-          onOpenQuickAddModal={() => {
-            setQuickAddInitialName('');
-            setQuickAddInitialQty(1);
-            setIsQuickAddOpen(true);
-          }}
-          onUpdatePrice={handleUpdateItemPrice}
-        />
+      {/* Mobile Screen Segmented Switcher (Visible on mobile screens) */}
+      <div className="lg:hidden px-3 pt-2 pb-1 bg-slate-950 flex items-center gap-2 border-b border-slate-800 shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobileTab('cart')}
+          className={`flex-1 py-2 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${
+            mobileTab === 'cart'
+              ? 'bg-cyan-500 text-slate-950 shadow-md'
+              : 'bg-slate-900 text-slate-400 hover:text-white'
+          }`}
+        >
+          <span>🛒 Cart / Items</span>
+          <span className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] font-bold ${mobileTab === 'cart' ? 'bg-slate-950 text-cyan-300' : 'bg-slate-800 text-slate-400'}`}>
+            {cartItems.length}
+          </span>
+        </button>
 
-        <CheckoutPanel
-          totals={totals}
-          paymentMode={paymentMode}
-          onSetPaymentMode={setPaymentMode}
-          onOpenCheckoutModal={(isEstimate) => {
-            setIsEstimateMode(!!isEstimate);
-            setIsCheckoutOpen(true);
-          }}
-          onHoldBill={handleHoldBill}
-          onClearCart={handleNewBill}
-          cashTendered={cashTendered}
-          onSetCashTendered={setCashTendered}
-          overallDiscountValue={overallDiscountValue}
-          overallDiscountType={overallDiscountType}
-          onSetOverallDiscount={(val, type) => {
-            setOverallDiscountValue(val);
-            setOverallDiscountType(type);
-          }}
-        />
+        <button
+          type="button"
+          onClick={() => setMobileTab('checkout')}
+          className={`flex-1 py-2 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${
+            mobileTab === 'checkout'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md'
+              : 'bg-slate-900 text-slate-400 hover:text-white'
+          }`}
+        >
+          <span>💳 Pay & Summary</span>
+          {totals.grandTotal > 0 && (
+            <span className={`px-1.5 py-0.2 rounded-full font-mono text-[10px] font-bold ${mobileTab === 'checkout' ? 'bg-slate-950 text-emerald-300' : 'bg-slate-800 text-emerald-400'}`}>
+              ₹{Math.round(totals.grandTotal)}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Main Split POS View */}
+      <main className="flex-1 flex flex-col lg:flex-row gap-4 p-2 md:p-4 min-h-0 overflow-y-auto lg:overflow-hidden pb-16 lg:pb-4 touch-momentum">
+        <div className={`flex-1 flex flex-col min-h-0 ${mobileTab === 'cart' ? 'flex' : 'hidden lg:flex'}`}>
+          <BillingTable
+            cartItems={cartItems}
+            onUpdateQty={handleUpdateQty}
+            onUpdateDiscount={handleUpdateDiscount}
+            onUpdateGst={handleUpdateGst}
+            onRemoveItem={handleRemoveItem}
+            onOpenBulkDiscount={() => setIsBulkDiscountOpen(true)}
+            onOpenQuickAddModal={() => {
+              setQuickAddInitialName('');
+              setQuickAddInitialQty(1);
+              setIsQuickAddOpen(true);
+            }}
+            onUpdatePrice={handleUpdateItemPrice}
+          />
+        </div>
+
+        <div className={`lg:w-80 xl:w-96 flex flex-col shrink-0 ${mobileTab === 'checkout' ? 'flex' : 'hidden lg:flex'}`}>
+          <CheckoutPanel
+            totals={totals}
+            paymentMode={paymentMode}
+            onSetPaymentMode={setPaymentMode}
+            onOpenCheckoutModal={(isEstimate) => {
+              setIsEstimateMode(!!isEstimate);
+              setIsCheckoutOpen(true);
+            }}
+            onHoldBill={handleHoldBill}
+            onClearCart={handleNewBill}
+            cashTendered={cashTendered}
+            onSetCashTendered={setCashTendered}
+            overallDiscountValue={overallDiscountValue}
+            overallDiscountType={overallDiscountType}
+            onSetOverallDiscount={(val, type) => {
+              setOverallDiscountValue(val);
+              setOverallDiscountType(type);
+            }}
+          />
+        </div>
       </main>
 
-      {/* Floating Sticky Mobile Bottom Checkout Bar */}
-      {cartItems.length > 0 && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 p-3 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-40 flex items-center justify-between shadow-2xl animate-in slide-in-from-bottom duration-200">
+      {/* Floating Sticky Mobile Bottom Checkout Bar (only shown on cart tab when items exist) */}
+      {cartItems.length > 0 && mobileTab === 'cart' && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 p-3 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-40 flex items-center justify-between shadow-2xl animate-in slide-in-from-bottom duration-200 safe-pb">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Total ({totals.totalQty} items)
@@ -944,12 +984,11 @@ export function App() {
           </div>
           <button
             onClick={() => {
-              setIsEstimateMode(false);
-              setIsCheckoutOpen(true);
+              setMobileTab('checkout');
             }}
             className="py-2.5 px-5 bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-cyan-950 flex items-center gap-2 active:scale-95 transition"
           >
-            <span>Checkout Now</span>
+            <span>Proceed to Pay</span>
             <span>➔</span>
           </button>
         </div>

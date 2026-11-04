@@ -68,8 +68,8 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
   const cardTotal = accessibleInvoices.filter(i => i.paymentMode === 'Card').reduce((acc, i) => acc + i.grandTotal, 0);
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh]">
         {/* Header */}
         <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
@@ -171,9 +171,9 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
         </div>
 
         {/* Content Split: Invoice List & Inspector */}
-        <div className="flex-1 overflow-hidden flex divide-x divide-slate-800">
+        <div className="flex-1 overflow-hidden flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-slate-800 min-h-0">
           {/* Invoices List */}
-          <div className="w-1/2 overflow-y-auto p-3 space-y-2">
+          <div className={`w-full md:w-1/2 overflow-y-auto p-3 space-y-2 touch-momentum ${selectedInvoice ? 'hidden md:block' : 'block'}`}>
             {filteredInvoices.length === 0 ? (
               <div className="py-12 text-center text-slate-500 text-xs font-bold">No Invoices Found</div>
             ) : (
@@ -181,7 +181,7 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
                 <div
                   key={inv.id}
                   onClick={() => setSelectedInvoice(inv)}
-                  className={`p-3 rounded-xl border cursor-pointer transition ${
+                  className={`p-3 rounded-xl border cursor-pointer transition active:scale-98 ${
                     selectedInvoice?.id === inv.id
                       ? 'bg-purple-950/40 border-purple-500/50 text-white'
                       : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'
@@ -195,12 +195,12 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-500 font-mono">
-                      {new Date(inv.createdAt).toLocaleString()}
+                      {new Date(inv.createdAt).toLocaleDateString()} {new Date(inv.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center mt-1">
+                  <div className="flex justify-between items-center mt-1.5">
                     <div className="text-xs text-slate-400">
-                      {inv.customerName || 'Walk-in Customer'} • <span className="font-semibold text-slate-300">{inv.paymentMode}</span>
+                      {inv.customerName || 'Walk-in'} • <span className="font-semibold text-slate-300">{inv.paymentMode}</span>
                     </div>
                     <div className="font-mono font-black text-sm text-cyan-400">₹{inv.grandTotal.toFixed(2)}</div>
                   </div>
@@ -210,9 +210,20 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
           </div>
 
           {/* Selected Invoice Details Inspector */}
-          <div className="w-1/2 p-4 overflow-y-auto bg-slate-950/40">
+          <div className={`w-full md:w-1/2 p-3 sm:p-4 overflow-y-auto bg-slate-950/40 touch-momentum ${selectedInvoice ? 'block' : 'hidden md:block'}`}>
             {selectedInvoice ? (
               <div className="space-y-4">
+                {/* Mobile Back Button */}
+                <div className="md:hidden pb-2 border-b border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedInvoice(null)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs flex items-center gap-1.5 transition active:scale-95"
+                  >
+                    <span>← Back to Bills List</span>
+                  </button>
+                </div>
+
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <div>
                     <div className="flex items-center gap-2">

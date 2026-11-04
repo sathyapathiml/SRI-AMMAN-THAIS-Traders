@@ -13,7 +13,8 @@ export const calculateLineItem = (
   discountType: DiscountType,
   gstRate: number,
   isGstApplicable: boolean,
-  existingId?: string
+  existingId?: string,
+  category?: string
 ): CartLineItem => {
   const lineSubtotalMRP = mrp * qty;
 
@@ -44,6 +45,7 @@ export const calculateLineItem = (
     id: existingId || `${itemCode}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
     itemCode,
     itemName,
+    category,
     mrp,
     qty,
     stockQty,
@@ -77,7 +79,9 @@ export const createCartItemFromItem = (item: Item, qty = 1, _priceTier: PriceTie
     discountVal,
     item.defaultDiscountType || 'percent',
     item.defaultGstRate || 0,
-    item.isGstApplicable || false
+    item.isGstApplicable || false,
+    undefined,
+    item.category
   );
 };
 
