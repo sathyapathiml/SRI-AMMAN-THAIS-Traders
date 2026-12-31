@@ -135,19 +135,19 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
                 <table className="w-full text-left text-[10px]">
                   <thead>
                     <tr className="border-b border-slate-300 font-bold uppercase text-slate-700">
-                      <th className="pb-1">Item</th>
-                      <th className="pb-1 text-center">Qty</th>
-                      <th className="pb-1 text-right">Price</th>
-                      <th className="pb-1 text-right">Total</th>
+                      <th className="pb-1 pr-1">Item</th>
+                      <th className="pb-1 text-center px-1">Qty</th>
+                      <th className="pb-1 text-right px-1">Price</th>
+                      <th className="pb-1 text-right pl-1">Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {invoice.items.map((item) => (
                       <tr key={item.id}>
                         <td className="py-1 font-semibold pr-1 break-words">{item.itemName}</td>
-                        <td className="py-1 text-center font-mono">{item.qty}</td>
-                        <td className="py-1 text-right font-mono">{item.mrp.toFixed(2)}</td>
-                        <td className="py-1 text-right font-mono font-bold">{item.lineGrandTotal.toFixed(2)}</td>
+                        <td className="py-1 text-center font-mono px-1">{item.qty}</td>
+                        <td className="py-1 text-right font-mono px-1">{item.mrp.toFixed(2)}</td>
+                        <td className="py-1 text-right font-mono font-bold pl-1">{item.lineGrandTotal.toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -170,10 +170,10 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
                   <span>Subtotal:</span>
                   <span className="font-mono">{invoice.subtotalMRP.toFixed(2)}</span>
                 </div>
-                {invoice.overallDiscountAmount && invoice.overallDiscountAmount > 0 && (
+                {(invoice.overallDiscountAmount ?? 0) > 0 && (
                   <div className="flex justify-between font-bold text-slate-800">
                     <span>Extra Discount:</span>
-                    <span className="font-mono">-{invoice.overallDiscountAmount.toFixed(2)}</span>
+                    <span className="font-mono">-{(invoice.overallDiscountAmount ?? 0).toFixed(2)}</span>
                   </div>
                 )}
                 {invoice.totalGST > 0 && (
@@ -196,9 +196,9 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
                   <span>GRAND TOTAL:</span>
                   <span className="font-mono">{invoice.grandTotal.toFixed(2)}</span>
                 </div>
-                {invoice.paymentMode === 'Cash' && invoice.cashTendered && (
+                {invoice.paymentMode === 'Cash' && (invoice.cashTendered ?? 0) > 0 && (
                   <div className="flex justify-between text-[10px] text-slate-700 pt-0.5">
-                    <span>Cash Tendered: {invoice.cashTendered.toFixed(2)}</span>
+                    <span>Cash Tendered: {(invoice.cashTendered ?? 0).toFixed(2)}</span>
                     <span>Change: {(invoice.changeReturned || 0).toFixed(2)}</span>
                   </div>
                 )}

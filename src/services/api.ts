@@ -48,6 +48,26 @@ export const normalizeLanServerApiBase = (rawUrl?: string): string | null => {
   return cleaned.toLowerCase().endsWith('/api') ? cleaned : `${cleaned}/api`;
 };
 
+const isMobileBrowser = (): boolean =>
+  typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+const isPrivateOrLocalHostname = (hostname: string): boolean => {
+  const h = (hostname || '').toLowerCase();
+  if (!h || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local')) return true;
+  if (/^10\./.test(h)) return true;
+  if (/^192\.168\./.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
+  return false;
+};
+
+const isCurrentPageCloud = (): boolean =>
+  typeof window !== 'undefined' && !isPrivateOrLocalHostname(window.location.hostname);
+
+const getCloudLanHint = (): string => {
+  if (!isCurrentPageCloud()) return '';
+  return ' You are using the cloud website, which cannot directly reach your shop LAN or USB printer. Open http://<Billing-PC-LAN-IP>:5000 on your phone over the same Wi-Fi.';
+};
+
 const getPrintApiCandidates = (lanServerUrl?: string): string[] => {
   const candidates: string[] = [];
   const customBase = normalizeLanServerApiBase(lanServerUrl);
@@ -59,7 +79,8 @@ const getPrintApiCandidates = (lanServerUrl?: string): string[] => {
   const isLocalhost = typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-  if (!isLocalhost && !customBase) {
+  // Only try desktop local print agent on non-mobile browsers when no custom LAN URL is configured
+  if (!isLocalhost && !customBase && !isMobileBrowser()) {
     candidates.push('http://127.0.0.1:5000/api');
   }
 
@@ -396,10 +417,12 @@ export const printViaUsbApi = async (
   lanServerUrl?: string
 ): Promise<PrintJobResult> => {
   const candidates = getPrintApiCandidates(lanServerUrl);
+  let serverError: string | null = null;
   let lastError = 'Could not reach LAN print server.';
 
   for (const base of candidates) {
-    const timeoutMs = base.includes('127.0.0.1:5000') ? 2500 : 25000;
+    const isLocalAgent = base.includes('127.0.0.1:5000');
+    const timeoutMs = isLocalAgent ? 2500 : 25000;
     const serverUrl = base.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : '');
     try {
       const res = await fetchWithTimeout(
@@ -421,15 +444,19 @@ export const printViaUsbApi = async (
           serverUrl
         };
       }
-      lastError = data?.error || `Printer server returned HTTP ${res.status}`;
+      const msg = data?.error || `Printer server returned HTTP ${res.status}`;
+      if (!isLocalAgent) serverError = msg;
+      lastError = msg;
     } catch (err: any) {
-      lastError = err?.name === 'AbortError'
+      const msg = err?.name === 'AbortError'
         ? `Print request timed out reaching ${serverUrl}.`
         : (err?.message || `Cannot connect to ${serverUrl}`);
+      if (!serverError) lastError = msg;
     }
   }
 
-  return { ok: false, error: lastError };
+  const finalError = (serverError || lastError) + (lanServerUrl ? '' : getCloudLanHint());
+  return { ok: false, error: finalError };
 };
 
 export const printViaNetworkApi = async (
@@ -439,10 +466,12 @@ export const printViaNetworkApi = async (
   lanServerUrl?: string
 ): Promise<PrintJobResult> => {
   const candidates = getPrintApiCandidates(lanServerUrl);
+  let serverError: string | null = null;
   let lastError = 'Could not reach LAN print server to relay network print job.';
 
   for (const base of candidates) {
-    const timeoutMs = base.includes('127.0.0.1:5000') ? 2500 : 12000;
+    const isLocalAgent = base.includes('127.0.0.1:5000');
+    const timeoutMs = isLocalAgent ? 2500 : 12000;
     const serverUrl = base.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : '');
     try {
       const res = await fetchWithTimeout(
@@ -464,15 +493,19 @@ export const printViaNetworkApi = async (
           serverUrl
         };
       }
-      lastError = data?.error || `Network print server returned HTTP ${res.status}`;
+      const msg = data?.error || `Network print server returned HTTP ${res.status}`;
+      if (!isLocalAgent) serverError = msg;
+      lastError = msg;
     } catch (err: any) {
-      lastError = err?.name === 'AbortError'
+      const msg = err?.name === 'AbortError'
         ? `Network print request timed out reaching ${serverUrl}.`
         : (err?.message || `Cannot connect to ${serverUrl}`);
+      if (!serverError) lastError = msg;
     }
   }
 
-  return { ok: false, error: lastError };
+  const finalError = (serverError || lastError) + (lanServerUrl ? '' : getCloudLanHint());
+  return { ok: false, error: finalError };
 };
 
 

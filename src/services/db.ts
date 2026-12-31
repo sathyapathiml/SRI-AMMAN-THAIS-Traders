@@ -25,10 +25,10 @@ export const defaultPrinterConfig: PrinterConfig = {
   baudRate: 9600,
   autoCut: true,
   openCashDrawer: true,
-  printMode: 'usb',
+  printMode: 'network',
   usbPrinterName: 'TVSE RP3200 Lite',
   lanServerUrl: '',
-  networkPrinterHost: '',
+  networkPrinterHost: '192.168.1.200',
   networkPrinterPort: 9100
 };
 
@@ -175,7 +175,14 @@ export const saveSettingsToDB = (settings: StoreSettings): void => {
 export const getStoredPrinterConfig = (): PrinterConfig => {
   try {
     const data = localStorage.getItem(STORAGE_KEYS.PRINTER);
-    return data ? JSON.parse(data) : defaultPrinterConfig;
+    if (!data) return defaultPrinterConfig;
+    const parsed = JSON.parse(data);
+    return {
+      ...defaultPrinterConfig,
+      ...parsed,
+      networkPrinterHost: parsed.networkPrinterHost || defaultPrinterConfig.networkPrinterHost,
+      networkPrinterPort: parsed.networkPrinterPort || defaultPrinterConfig.networkPrinterPort
+    };
   } catch (err) {
     return defaultPrinterConfig;
   }

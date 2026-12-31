@@ -92,10 +92,10 @@ export const PrintableReceipt: React.FC<PrintableReceiptProps> = ({ invoice, set
           <span>Subtotal:</span>
           <span>{invoice.subtotalMRP.toFixed(2)}</span>
         </div>
-        {invoice.overallDiscountAmount && invoice.overallDiscountAmount > 0 && (
+        {(invoice.overallDiscountAmount ?? 0) > 0 && (
           <div className="receipt-row font-bold">
             <span>Extra Discount:</span>
-            <span>-{invoice.overallDiscountAmount.toFixed(2)}</span>
+            <span>-{(invoice.overallDiscountAmount ?? 0).toFixed(2)}</span>
           </div>
         )}
         {invoice.totalGST > 0 && (
@@ -122,9 +122,9 @@ export const PrintableReceipt: React.FC<PrintableReceiptProps> = ({ invoice, set
           <span>{invoice.grandTotal.toFixed(2)}</span>
         </div>
 
-        {invoice.paymentMode === 'Cash' && invoice.cashTendered && (
+        {invoice.paymentMode === 'Cash' && (invoice.cashTendered ?? 0) > 0 && (
           <div className="receipt-row text-xs">
-            <span>Cash Recd: {invoice.cashTendered.toFixed(2)}</span>
+            <span>Cash Recd: {(invoice.cashTendered ?? 0).toFixed(2)}</span>
             <span>Change: {(invoice.changeReturned || 0).toFixed(2)}</span>
           </div>
         )}

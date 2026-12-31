@@ -291,10 +291,10 @@ export const InvoiceHistoryModal: React.FC<InvoiceHistoryModalProps> = ({
                     <span>Subtotal:</span>
                     <span>₹{selectedInvoice.subtotalMRP.toFixed(2)}</span>
                   </div>
-                  {selectedInvoice.overallDiscountAmount && selectedInvoice.overallDiscountAmount > 0 && (
+                  {(selectedInvoice.overallDiscountAmount ?? 0) > 0 && (
                     <div className="flex justify-between text-amber-400">
                       <span>Extra Discount:</span>
-                      <span>-₹{selectedInvoice.overallDiscountAmount.toFixed(2)}</span>
+                      <span>-₹{(selectedInvoice.overallDiscountAmount ?? 0).toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-cyan-400">

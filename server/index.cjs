@@ -77,8 +77,21 @@ app.get('/api/printers', async (req, res) => {
   }
 });
 
+const isCloudHost = Boolean(
+  process.env.RENDER ||
+  process.env.RAILWAY_ENVIRONMENT ||
+  process.env.FLY_APP_NAME ||
+  process.env.DYNO
+);
+
 app.post('/api/print/usb', async (req, res) => {
   try {
+    if (process.platform !== 'win32') {
+      return res.status(400).json({
+        success: false,
+        error: 'Direct Windows USB printing must run on the billing PC server (not the cloud server). Open http://<Billing-PC-LAN-IP>:5000 on your phone over the same Wi-Fi.'
+      });
+    }
     const { printerName, base64Bytes } = req.body || {};
     if (!base64Bytes) {
       return res.status(400).json({ error: 'base64Bytes required' });
@@ -101,17 +114,24 @@ app.post('/api/print/usb', async (req, res) => {
   }
 });
 
+const DEFAULT_NETWORK_PRINTER_HOST = process.env.LAN_PRINTER_HOST || '192.168.1.200';
+const DEFAULT_NETWORK_PRINTER_PORT = parseInt(process.env.LAN_PRINTER_PORT || '9100', 10);
+
 app.post('/api/print/network', async (req, res) => {
   try {
     const { host, port, base64Bytes } = req.body || {};
-    if (!host) {
-      return res.status(400).json({ success: false, error: 'LAN printer IP/host is required.' });
-    }
+    const targetHost = String(host || DEFAULT_NETWORK_PRINTER_HOST).trim();
+    const targetPort = port ? parseInt(port, 10) : DEFAULT_NETWORK_PRINTER_PORT;
     if (!base64Bytes) {
       return res.status(400).json({ success: false, error: 'base64Bytes required' });
     }
-    const targetPort = port ? parseInt(port, 10) : 9100;
-    const result = await printerService.printRawToNetworkPrinter(host, targetPort, base64Bytes);
+    if (isCloudHost && printerService.isValidLanPrinterHost(targetHost)) {
+      return res.status(400).json({
+        success: false,
+        error: `This cloud server cannot reach private LAN printer ${targetHost}. Open http://<Billing-PC-LAN-IP>:5000 on your phone over the same Wi-Fi to print over LAN.`
+      });
+    }
+    const result = await printerService.printRawToNetworkPrinter(targetHost, targetPort, base64Bytes);
     res.json({
       success: true,
       jobId: result.jobId,
