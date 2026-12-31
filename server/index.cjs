@@ -8,40 +8,70 @@ const { syncItemToPriceList } = require('./priceListSync.cjs');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Allow Private Network Access preflight when accessed from local browser contexts
+app.use((req, res, next) => {
+  if (req.headers['access-control-request-private-network']) {
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  }
+  next();
+});
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
-const getLocalLanIp = () => {
+const VIRTUAL_ADAPTER_RE = /wsl|vethernet|hyper-v|virtualbox|vbox|vmware|docker|br-|virbr|loopback|tailscale|zerotier|tun|tap/i;
+const PREFERRED_ADAPTER_RE = /wi-fi|wifi|wlan|ethernet|^en\d|^eth\d/i;
+
+const getLocalLanIps = () => {
   const interfaces = os.networkInterfaces();
+  const candidates = [];
   for (const name of Object.keys(interfaces)) {
-    for (const net of interfaces[name]) {
-      if (net.family === 'IPv4' && !net.internal) {
-        return net.address;
+    for (const net of interfaces[name] || []) {
+      if (net.family === 'IPv4' && !net.internal && !net.address.startsWith('169.254.')) {
+        let score = 0;
+        if (VIRTUAL_ADAPTER_RE.test(name)) score -= 100;
+        if (PREFERRED_ADAPTER_RE.test(name)) score += 20;
+        if (net.address.startsWith('192.168.')) score += 10;
+        else if (net.address.startsWith('10.')) score += 6;
+        else if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(net.address)) score += 4;
+        candidates.push({ name, address: net.address, score });
       }
     }
   }
-  return 'localhost';
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates.map((c) => c.address);
 };
 
-const lanIp = getLocalLanIp();
+const lanIps = getLocalLanIps();
+const lanIp = lanIps[0] || 'localhost';
 
 const printerService = require('./printerService.cjs');
 
 // API Health Check Endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  const currentLanIps = getLocalLanIps();
+  const primaryLanIp = currentLanIps[0] || lanIp;
   res.json({
     status: 'ok',
-    lanIp,
+    lanIp: primaryLanIp,
+    lanIps: currentLanIps,
     port: PORT,
+    platform: process.platform,
     timestamp: new Date().toISOString()
   });
 });
 
-// Windows Printer Detection & Direct USB Print
+// Windows Printer Detection, Direct USB Print & LAN Network Printer Relay (TCP 9100)
 app.get('/api/printers', async (req, res) => {
   try {
     const data = await printerService.getInstalledPrinters();
-    res.json(data);
+    const currentLanIps = getLocalLanIps();
+    res.json({
+      ...data,
+      lanIp: currentLanIps[0] || lanIp,
+      lanIps: currentLanIps,
+      port: PORT,
+      platform: process.platform
+    });
   } catch (err) {
     res.status(500).json({ error: err.message, printers: [], defaultPrinter: null });
   }
@@ -49,15 +79,49 @@ app.get('/api/printers', async (req, res) => {
 
 app.post('/api/print/usb', async (req, res) => {
   try {
-    const { printerName, base64Bytes } = req.body;
-    const targetPrinter = printerName || 'TVSE RP3200 Lite';
+    const { printerName, base64Bytes } = req.body || {};
     if (!base64Bytes) {
       return res.status(400).json({ error: 'base64Bytes required' });
     }
-    await printerService.printRawToWindowsPrinter(targetPrinter, base64Bytes);
-    res.json({ success: true, message: `Receipt sent to ${targetPrinter}` });
+    let targetPrinter = String(printerName || '').trim();
+    if (!targetPrinter) {
+      const detected = await printerService.getInstalledPrinters();
+      targetPrinter = detected.defaultPrinter?.name || 'TVSE RP3200 Lite';
+    }
+    const result = await printerService.printRawToWindowsPrinter(targetPrinter, base64Bytes);
+    res.json({
+      success: true,
+      jobId: result.jobId,
+      bytesSent: result.bytesSent,
+      printerName: result.printerName,
+      message: `Receipt sent to ${result.printerName}`
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/print/network', async (req, res) => {
+  try {
+    const { host, port, base64Bytes } = req.body || {};
+    if (!host) {
+      return res.status(400).json({ success: false, error: 'LAN printer IP/host is required.' });
+    }
+    if (!base64Bytes) {
+      return res.status(400).json({ success: false, error: 'base64Bytes required' });
+    }
+    const targetPort = port ? parseInt(port, 10) : 9100;
+    const result = await printerService.printRawToNetworkPrinter(host, targetPort, base64Bytes);
+    res.json({
+      success: true,
+      jobId: result.jobId,
+      bytesSent: result.bytesSent,
+      host: result.host,
+      port: result.port,
+      message: `Receipt sent to LAN printer ${result.host}:${result.port}`
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
@@ -325,10 +389,22 @@ app.use((req, res, next) => {
   next();
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '0.0.0.0', async () => {
+  const currentLanIps = getLocalLanIps();
+  const primaryIp = currentLanIps[0] || lanIp;
+  const printerData = await printerService.getInstalledPrinters().catch(() => ({ defaultPrinter: null }));
   console.log(`\n======================================================`);
   console.log(`🚀 CLOUD / LAN BILLING SERVER ACTIVE!`);
-  console.log(`📡 Local Host:    http://localhost:${PORT}`);
-  console.log(`🌐 Network IP:    http://${lanIp}:${PORT}`);
+  console.log(`📡 Local Host:      http://localhost:${PORT}`);
+  console.log(`🌐 Network IP:      http://${primaryIp}:${PORT}`);
+  console.log(`📱 Mobile Phone URL: http://${primaryIp}:${PORT} (same Wi-Fi)`);
+  if (currentLanIps.length > 1) {
+    console.log(`🔎 Other IPs:       ${currentLanIps.slice(1).map((ip) => `http://${ip}:${PORT}`).join(', ')}`);
+  }
+  if (printerData.defaultPrinter) {
+    console.log(`🖨️  Default Printer: ${printerData.defaultPrinter.name} (${printerData.defaultPrinter.port || 'LAN'})`);
+  } else {
+    console.log(`🖨️  Default Printer: None detected (use LAN TCP 9100 or connect USB)`);
+  }
   console.log(`======================================================\n`);
 });

@@ -26,7 +26,10 @@ export const defaultPrinterConfig: PrinterConfig = {
   autoCut: true,
   openCashDrawer: true,
   printMode: 'usb',
-  usbPrinterName: 'TVSE RP3200 Lite'
+  usbPrinterName: 'TVSE RP3200 Lite',
+  lanServerUrl: '',
+  networkPrinterHost: '',
+  networkPrinterPort: 9100
 };
 
 export const sortInventoryCategoryWise = (items: Item[]): Item[] => {

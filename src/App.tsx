@@ -47,7 +47,10 @@ import {
   resetLanInvoices,
   importLanInventory,
   fetchDetectedPrinters,
-  printViaUsbApi
+  printViaUsbApi,
+  printViaNetworkApi,
+  type DetectedPrinter,
+  type PrintJobResult
 } from './services/api';
 import { buildEscPosBuffer, bufferToBase64 } from './services/escpos';
 
@@ -93,7 +96,8 @@ export function App() {
   const [heldBills, setHeldBills] = useState<HeldBill[]>(() => getStoredHeldBills());
   const [settings, setSettings] = useState<StoreSettings>(() => getStoredSettings());
   const [printerConfig, setPrinterConfig] = useState<PrinterConfig>(() => getStoredPrinterConfig());
-  const [detectedPrinter, setDetectedPrinter] = useState<{ name: string; port: string; driver?: string; isTvs?: boolean } | null>(null);
+  const [detectedPrinter, setDetectedPrinter] = useState<DetectedPrinter | null>(null);
+  const [installedPrinters, setInstalledPrinters] = useState<DetectedPrinter[]>([]);
 
   // Direct Admin Access on Main System (localhost), Direct Worker Access on Other Counter PCs
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
@@ -122,6 +126,8 @@ export function App() {
   // LAN Server Sync state
   const [lanConnected, setLanConnected] = useState<boolean>(false);
   const [lanIp, setLanIp] = useState<string>('');
+  const [lanIps, setLanIps] = useState<string[]>([]);
+  const [lanPort, setLanPort] = useState<number>(5000);
 
   // Active cashier cart state
   const [cartItems, setCartItems] = useState<CartLineItem[]>([]);
@@ -188,6 +194,12 @@ export function App() {
       if (health) {
         setLanConnected(true);
         setLanIp(health.lanIp);
+        if (Array.isArray(health.lanIps) && health.lanIps.length > 0) {
+          setLanIps(health.lanIps);
+        }
+        if (health.port) {
+          setLanPort(Number(health.port));
+        }
 
         const lanInv = await fetchLanInventory();
         if (lanInv) {
@@ -221,38 +233,70 @@ export function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Detect Windows USB Printers on mount
-  useEffect(() => {
-    fetchDetectedPrinters().then(res => {
-      if (res.defaultPrinter) {
-        setDetectedPrinter(res.defaultPrinter);
-        if (!printerConfig.usbPrinterName) {
-          setPrinterConfig(prev => ({
-            ...prev,
-            usbPrinterName: res.defaultPrinter?.name || 'TVSE RP3200 Lite'
-          }));
-        }
-      }
-    });
-  }, []);
+  // Detect LAN / Windows USB Printers (on mount, when LAN reconnects, or when server URL changes)
+  const refreshPrinters = async (overrideServerUrl?: string) => {
+    const res = await fetchDetectedPrinters(overrideServerUrl ?? printerConfig.lanServerUrl);
+    setInstalledPrinters(res.printers);
+    setDetectedPrinter(res.defaultPrinter);
+    if (res.lanIp && !lanIp) {
+      setLanIp(res.lanIp);
+    }
+    if (Array.isArray(res.lanIps) && res.lanIps.length > 0) {
+      setLanIps(res.lanIps);
+    }
+    if (res.port) {
+      setLanPort(Number(res.port));
+    }
+    if (res.defaultPrinter && !printerConfig.usbPrinterName) {
+      setPrinterConfig((prev) => ({
+        ...prev,
+        usbPrinterName: prev.usbPrinterName || res.defaultPrinter?.name || 'TVSE RP3200 Lite'
+      }));
+    }
+  };
 
-  const handlePrintUsb = async (inv: Invoice) => {
+  useEffect(() => {
+    refreshPrinters();
+  }, [lanConnected, printerConfig.lanServerUrl]);
+
+  const handlePrintEscPosBytes = async (escPosBytes: Uint8Array): Promise<PrintJobResult> => {
+    const base64 = bufferToBase64(escPosBytes);
+    if (printerConfig.printMode === 'network') {
+      const host = (printerConfig.networkPrinterHost || '').trim();
+      const port = printerConfig.networkPrinterPort || 9100;
+      if (!host) {
+        const error = 'Set the LAN printer IP address in Settings -> Mobile LAN & Printer.';
+        setToast({ message: error, type: 'error' });
+        return { ok: false, error };
+      }
+      const result = await printViaNetworkApi(host, port, base64, printerConfig.lanServerUrl);
+      if (result.ok) {
+        setToast({ message: result.message || `Receipt sent to LAN printer ${host}:${port}!`, type: 'success' });
+      } else {
+        setToast({ message: result.error || `Failed sending receipt to ${host}:${port}`, type: 'error' });
+      }
+      return result;
+    }
+
+    const targetPrinter = printerConfig.usbPrinterName || detectedPrinter?.name || 'TVSE RP3200 Lite';
+    const result = await printViaUsbApi(targetPrinter, base64, printerConfig.lanServerUrl);
+    if (result.ok) {
+      setToast({ message: result.message || `Receipt sent to ${targetPrinter} over LAN!`, type: 'success' });
+    } else {
+      setToast({ message: result.error || `Could not reach LAN print server for ${targetPrinter}.`, type: 'error' });
+    }
+    return result;
+  };
+
+  const handlePrintLan = async (inv: Invoice): Promise<PrintJobResult> => {
     try {
       const escPosBytes = buildEscPosBuffer(inv, settings, printerConfig.autoCut, printerConfig.openCashDrawer);
-      const base64 = bufferToBase64(escPosBytes);
-      const targetPrinter = detectedPrinter?.name || printerConfig.usbPrinterName || 'TVSE RP3200 Lite';
-      const ok = await printViaUsbApi(targetPrinter, base64);
-      if (ok) {
-        setToast({ message: `Receipt sent to ${targetPrinter} over USB!`, type: 'success' });
-        return;
-      }
+      return await handlePrintEscPosBytes(escPosBytes);
     } catch (err: any) {
-      console.warn('USB direct print attempt failed, falling back to Browser Print', err);
+      const error = err?.message || 'Unexpected LAN print error';
+      setToast({ message: error, type: 'error' });
+      return { ok: false, error };
     }
-    // Seamless fallback to Browser Print for Cloud website & local
-    setTimeout(() => {
-      window.print();
-    }, 250);
   };
 
   // Global Keyboard Shortcuts Listener
@@ -700,13 +744,8 @@ export function App() {
       confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
     } catch {}
 
-    if (printerConfig.printMode === 'usb') {
-      try {
-        await handlePrintUsb(finalInvoice);
-      } catch (err) {
-        console.warn('USB print fallback to browser modal receipt', err);
-        setTimeout(() => window.print(), 250);
-      }
+    if (printerConfig.printMode === 'usb' || printerConfig.printMode === 'network') {
+      await handlePrintLan(finalInvoice);
     } else if (printerConfig.printMode === 'serial') {
       try {
         await printInvoiceViaSerial(finalInvoice, settings, printerConfig);
@@ -1020,8 +1059,9 @@ export function App() {
         onClose={() => setIsReceiptModalOpen(false)}
         invoice={createdInvoice}
         settings={settings}
+        printerConfig={printerConfig}
         detectedPrinter={detectedPrinter}
-        onPrintUsb={createdInvoice ? () => handlePrintUsb(createdInvoice) : undefined}
+        onPrintLan={createdInvoice ? () => handlePrintLan(createdInvoice) : undefined}
         onPrintSerial={
           printerConfig.printMode === 'serial' && createdInvoice
             ? () => printInvoiceViaSerial(createdInvoice, settings, printerConfig)
@@ -1090,9 +1130,16 @@ export function App() {
         onSavePrinterConfig={(c) => {
           setPrinterConfig(c);
           savePrinterConfigToDB(c);
+          refreshPrinters(c.lanServerUrl);
         }}
         currentUser={currentUser}
         detectedPrinter={detectedPrinter}
+        installedPrinters={installedPrinters}
+        lanConnected={lanConnected}
+        lanIp={lanIp}
+        lanIps={lanIps}
+        lanPort={lanPort}
+        onRefreshPrinters={refreshPrinters}
       />
 
       <PettyExpensesModal
@@ -1112,6 +1159,7 @@ export function App() {
         printerConfig={printerConfig}
         currentUser={currentUser}
         onOpenLoginModal={() => setIsLoginModalOpen(true)}
+        onPrintEscPos={handlePrintEscPosBytes}
       />
 
       {/* Global 80mm Thermal Printable Receipt (Used by window.print() on Cloud & Local) */}

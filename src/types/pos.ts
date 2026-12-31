@@ -115,9 +115,12 @@ export interface PrinterConfig {
   baudRate: number;
   autoCut: boolean;
   openCashDrawer: boolean;
-  printMode: 'usb' | 'serial' | 'browser';
+  printMode: 'usb' | 'network' | 'serial' | 'browser';
   connectedPortName?: string;
   usbPrinterName?: string;
+  lanServerUrl?: string;
+  networkPrinterHost?: string;
+  networkPrinterPort?: number;
 }
 
 export interface PettyExpense {

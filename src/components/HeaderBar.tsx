@@ -46,7 +46,7 @@ interface HeaderBarProps {
   onOpenDayClosing: () => void;
   heldBillsCount: number;
   printerConnected: boolean;
-  printMode: 'usb' | 'serial' | 'browser';
+  printMode: 'usb' | 'network' | 'serial' | 'browser';
   detectedPrinter?: { name: string; port: string; driver?: string; isTvs?: boolean } | null;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
   lanConnected: boolean;
@@ -101,6 +101,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onOpenPettyExpenses,
   onOpenDayClosing,
   heldBillsCount,
+  printMode,
   detectedPrinter,
   searchInputRef,
   lanConnected,
@@ -1084,16 +1085,25 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </button>
 
         {/* Printer Status Indicator */}
-        {detectedPrinter ? (
+        {printMode === 'network' ? (
+          <button
+            onClick={onOpenSettings}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-950/70 border border-cyan-500/50 text-cyan-300 hover:bg-cyan-900/60 transition text-[11px] font-bold shrink-0 shadow-sm"
+            title="LAN IP Thermal Printer (TCP 9100) - Click to configure"
+          >
+            <Printer className="w-3.5 h-3.5 text-cyan-400" />
+            <span>LAN Printer</span>
+          </button>
+        ) : detectedPrinter ? (
           <button
             onClick={onOpenSettings}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/60 transition text-[11px] font-bold shrink-0 shadow-sm"
-            title={`Connected Windows USB Thermal Printer: ${detectedPrinter.name} (${detectedPrinter.port}) - Click to configure`}
+            title={`Connected LAN/USB Thermal Printer: ${detectedPrinter.name} (${detectedPrinter.port}) - Click to configure`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <Printer className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden xl:inline">{detectedPrinter.name}</span>
-            <span className="xl:hidden">USB Printer</span>
+            <span className="xl:hidden">{lanConnected ? 'LAN Printer' : 'USB Printer'}</span>
           </button>
         ) : (
           <button

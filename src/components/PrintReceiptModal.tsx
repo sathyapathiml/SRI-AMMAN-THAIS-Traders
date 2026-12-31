@@ -1,31 +1,77 @@
-import React from 'react';
-import type { Invoice, StoreSettings } from '../types/pos';
-import { Printer, X, Sparkles, Zap } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import type { Invoice, StoreSettings, PrinterConfig } from '../types/pos';
+import type { PrintJobResult } from '../services/api';
+import { Printer, X, Sparkles, Wifi, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { LOGO_DATA_URI } from '../data/logoDataUri';
 
 interface PrintReceiptModalProps {
   invoice: Invoice | null;
   settings: StoreSettings;
+  printerConfig?: PrinterConfig;
   isOpen: boolean;
   onClose: () => void;
   onPrintSerial?: () => void;
-  onPrintUsb?: () => void;
+  onPrintLan?: () => Promise<PrintJobResult>;
   detectedPrinter?: { name: string; port: string; driver?: string; isTvs?: boolean } | null;
 }
 
 export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
   invoice,
   settings,
+  printerConfig,
   isOpen,
   onClose,
   onPrintSerial,
-  onPrintUsb,
+  onPrintLan,
   detectedPrinter
 }) => {
+  const [isPrinting, setIsPrinting] = useState(false);
+  const [printStatus, setPrintStatus] = useState<{ ok: boolean; message: string } | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsPrinting(false);
+      setPrintStatus(null);
+    }
+  }, [isOpen, invoice?.id]);
+
   if (!isOpen || !invoice) return null;
+
+  const isRemoteDevice = typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1';
+
+  const isNetworkMode = printerConfig?.printMode === 'network';
+  const targetLabel = isNetworkMode
+    ? `${printerConfig?.networkPrinterHost || 'IP not set'}:${printerConfig?.networkPrinterPort || 9100}`
+    : (detectedPrinter?.name || printerConfig?.usbPrinterName || 'TVSE RP3200 Lite');
+
+  const lanButtonLabel = isNetworkMode
+    ? `LAN IP (${targetLabel})`
+    : isRemoteDevice || printerConfig?.lanServerUrl
+    ? `Print on LAN (${targetLabel})`
+    : `USB (${targetLabel})`;
 
   const handleBrowserPrint = () => {
     window.print();
+  };
+
+  const handleLanPrint = async () => {
+    if (!onPrintLan || isPrinting) return;
+    setIsPrinting(true);
+    setPrintStatus(null);
+    try {
+      const result = await onPrintLan();
+      if (result.ok) {
+        setPrintStatus({ ok: true, message: result.message || `Sent to ${targetLabel}` });
+      } else {
+        setPrintStatus({ ok: false, message: result.error || 'Failed to print over LAN.' });
+      }
+    } catch (err: any) {
+      setPrintStatus({ ok: false, message: err?.message || 'Unexpected print error.' });
+    } finally {
+      setIsPrinting(false);
+    }
   };
 
   return (
@@ -35,14 +81,14 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
         <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
           {/* Header */}
           <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
-              <h3 className="font-bold text-slate-100 text-sm">Invoice Created #{invoice.invoiceNo}</h3>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                3" Thermal (TVS 80mm)
+            <div className="flex items-center gap-2 min-w-0">
+              <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
+              <h3 className="font-bold text-slate-100 text-sm truncate">Invoice Created #{invoice.invoiceNo}</h3>
+              <span className="hidden sm:inline text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 shrink-0">
+                3" Thermal (80mm)
               </span>
             </div>
-            <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800">
+            <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 shrink-0">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -166,21 +212,44 @@ export const PrintReceiptModal: React.FC<PrintReceiptModalProps> = ({
             </div>
           </div>
 
+          {/* Print Status Banner */}
+          {printStatus && (
+            <div
+              className={`mx-3 sm:mx-4 mt-2.5 px-3 py-2 rounded-xl border text-xs font-bold flex items-start gap-2 ${
+                printStatus.ok
+                  ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300'
+                  : 'bg-rose-950/80 border-rose-500/50 text-rose-300'
+              }`}
+            >
+              {printStatus.ok ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              )}
+              <span className="break-words">{printStatus.message}</span>
+            </div>
+          )}
+
           {/* Action Buttons */}
-          <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 shrink-0">
+          <div className="p-3 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2 shrink-0 safe-pb">
             <button
               onClick={onClose}
               className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 flex-1 sm:flex-initial text-center justify-center"
             >
               Close
             </button>
-            {onPrintUsb && (
+            {onPrintLan && (
               <button
-                onClick={onPrintUsb}
-                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs font-black text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/60 flex-1 sm:flex-initial"
+                onClick={handleLanPrint}
+                disabled={isPrinting}
+                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 text-xs font-black text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/60 flex-1 sm:flex-initial"
               >
-                <Zap className="w-4 h-4 text-amber-300" />
-                <span>USB ({detectedPrinter?.name || 'TVSE'})</span>
+                {isPrinting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Wifi className="w-4 h-4 text-amber-300" />
+                )}
+                <span>{isPrinting ? 'Sending...' : lanButtonLabel}</span>
               </button>
             )}
             {onPrintSerial && (

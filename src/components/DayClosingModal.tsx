@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Invoice, PettyExpense, StoreSettings, PrinterConfig, User } from '../types/pos';
+import type { PrintJobResult } from '../services/api';
 import { Printer, X, Banknote, QrCode, Wallet, Calculator, ShieldAlert, Lock, UserCheck } from 'lucide-react';
 import { sendEscPosBytes } from '../services/serialPrinter';
 import { buildZReportEscPosBuffer } from '../services/escpos';
@@ -13,6 +14,7 @@ interface DayClosingModalProps {
   printerConfig: PrinterConfig;
   currentUser?: User | null;
   onOpenLoginModal?: () => void;
+  onPrintEscPos?: (bytes: Uint8Array) => Promise<PrintJobResult>;
 }
 
 export const DayClosingModal: React.FC<DayClosingModalProps> = ({
@@ -23,7 +25,8 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
   settings,
   printerConfig,
   currentUser,
-  onOpenLoginModal
+  onOpenLoginModal,
+  onPrintEscPos
 }) => {
   const [openingCash, setOpeningCash] = useState<string>(settings.openingCashDrawer ? settings.openingCashDrawer.toString() : '2000');
   const [actualDrawerCash, setActualDrawerCash] = useState<string>('');
@@ -50,24 +53,30 @@ export const DayClosingModal: React.FC<DayClosingModalProps> = ({
   const difference = numActualCash - expectedDrawerCash;
 
   const handlePrintZReport = async () => {
-    if (printerConfig.printMode === 'serial') {
+    const buffer = buildZReportEscPosBuffer({
+      storeName: settings.storeName,
+      closedAt: new Date().toLocaleString(),
+      openingCash: numOpeningCash,
+      cashSales,
+      upiSales,
+      cardSales,
+      totalPettyExpenses,
+      expectedDrawerCash,
+      actualDrawerCash: numActualCash,
+      difference,
+      totalInvoices: invoices.length,
+      totalRevenue,
+      totalDiscount,
+      totalGst
+    }, printerConfig);
+
+    if ((printerConfig.printMode === 'usb' || printerConfig.printMode === 'network') && onPrintEscPos) {
+      const res = await onPrintEscPos(buffer);
+      if (!res.ok) {
+        alert(`LAN Z-Report Print Error: ${res.error || 'Could not reach printer.'}`);
+      }
+    } else if (printerConfig.printMode === 'serial') {
       try {
-        const buffer = buildZReportEscPosBuffer({
-          storeName: settings.storeName,
-          closedAt: new Date().toLocaleString(),
-          openingCash: numOpeningCash,
-          cashSales,
-          upiSales,
-          cardSales,
-          totalPettyExpenses,
-          expectedDrawerCash,
-          actualDrawerCash: numActualCash,
-          difference,
-          totalInvoices: invoices.length,
-          totalRevenue,
-          totalDiscount,
-          totalGst
-        }, printerConfig);
         await sendEscPosBytes(buffer);
       } catch (err: any) {
         alert(`Serial Z-Report Print Error: ${err.message}`);

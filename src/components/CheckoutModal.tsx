@@ -114,8 +114,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <span>Thermal Receipt Output:</span>
             </div>
             <span className="font-mono font-bold text-emerald-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-700">
-              {printerConfig.printMode === 'usb'
-                ? '⚡ Direct USB (TVSE RP3200)'
+              {printerConfig.printMode === 'network'
+                ? `LAN IP (${printerConfig.networkPrinterHost || 'Not set'}:${printerConfig.networkPrinterPort || 9100})`
+                : printerConfig.printMode === 'usb'
+                ? (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
+                    ? `LAN Print (${printerConfig.usbPrinterName || 'PC USB'})`
+                    : `Direct USB (${printerConfig.usbPrinterName || 'TVSE RP3200'})`)
                 : printerConfig.printMode === 'serial'
                 ? 'ESC/POS Web Serial'
                 : 'Browser 80mm Thermal'}

@@ -51,6 +51,11 @@ const stringToBytes = (text: string): number[] => {
     // Skip non-ASCII Rupee currency symbol for thermal printer compatibility
     if (code === 8377) { // '₹' symbol
       continue;
+    } else if (code === 0x00A0 || code === 0x202F || code === 0x2009) {
+      // Normalize non-breaking / narrow spaces emitted by mobile browsers (e.g. "01:57 PM")
+      bytes.push(0x20);
+    } else if (code === 0x2013 || code === 0x2014) {
+      bytes.push(0x2D); // '-'
     } else {
       bytes.push(code > 255 ? 0x3F : code);
     }

@@ -5,12 +5,80 @@ const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api
 export interface LanHealth {
   status: string;
   lanIp: string;
+  lanIps?: string[];
   port: number;
+  platform?: string;
 }
+
+export interface DetectedPrinter {
+  name: string;
+  port: string;
+  driver: string;
+  status?: string;
+  offline?: boolean;
+  isTvs: boolean;
+}
+
+export interface PrinterDetectionResult {
+  printers: DetectedPrinter[];
+  defaultPrinter: DetectedPrinter | null;
+  lanIp?: string;
+  lanIps?: string[];
+  port?: number;
+  platform?: string;
+  reachable: boolean;
+  serverUrl?: string;
+  error?: string;
+}
+
+export interface PrintJobResult {
+  ok: boolean;
+  message?: string;
+  error?: string;
+  jobId?: string;
+  bytesSent?: number;
+  serverUrl?: string;
+}
+
+export const normalizeLanServerApiBase = (rawUrl?: string): string | null => {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return null;
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+  const cleaned = withProtocol.replace(/\/+$/, '');
+  return cleaned.toLowerCase().endsWith('/api') ? cleaned : `${cleaned}/api`;
+};
+
+const getPrintApiCandidates = (lanServerUrl?: string): string[] => {
+  const candidates: string[] = [];
+  const customBase = normalizeLanServerApiBase(lanServerUrl);
+  if (customBase) {
+    candidates.push(customBase);
+  }
+  candidates.push(API_BASE);
+
+  const isLocalhost = typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  if (!isLocalhost && !customBase) {
+    candidates.push('http://127.0.0.1:5000/api');
+  }
+
+  return Array.from(new Set(candidates));
+};
+
+const fetchWithTimeout = async (url: string, options: RequestInit, timeoutMs: number): Promise<Response> => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+};
 
 export const fetchLanHealth = async (): Promise<LanHealth | null> => {
   try {
-    const res = await fetch(`${API_BASE}/health`, { method: 'GET' });
+    const res = await fetchWithTimeout(`${API_BASE}/health`, { method: 'GET' }, 3000);
     if (res.ok) {
       return await res.json();
     }
@@ -236,73 +304,175 @@ export const registerApi = async (username: string, email: string, password: str
   }
 };
 
-export const fetchDetectedPrinters = async (): Promise<{ printers: Array<{ name: string; port: string; driver: string; isTvs: boolean }>; defaultPrinter: { name: string; port: string; driver: string; isTvs: boolean } | null }> => {
-  // 1. Try current API_BASE
-  try {
-    const res = await fetch(`${API_BASE}/printers`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.defaultPrinter) return data;
-    }
-  } catch {}
+export const fetchDetectedPrinters = async (lanServerUrl?: string): Promise<PrinterDetectionResult> => {
+  const candidates = getPrintApiCandidates(lanServerUrl);
+  let lastError = 'Could not reach LAN print server.';
+  let fallbackReachable: PrinterDetectionResult | null = null;
 
-  // 2. If on Cloud website, try local billing PC agent
-  const isCloud = typeof window !== 'undefined' && 
-    window.location.hostname !== 'localhost' && 
-    window.location.hostname !== '127.0.0.1';
-
-  if (isCloud) {
+  for (const base of candidates) {
+    const timeoutMs = base.includes('127.0.0.1:5000') ? 1500 : 4000;
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1500);
-      const res = await fetch('http://127.0.0.1:5000/api/printers', { signal: controller.signal });
-      clearTimeout(timeoutId);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.defaultPrinter) return data;
+      const res = await fetchWithTimeout(`${base}/printers`, { method: 'GET' }, timeoutMs);
+      if (!res.ok) {
+        lastError = `Server at ${base} responded with HTTP ${res.status}.`;
+        continue;
       }
-    } catch {}
+      const data = await res.json();
+      const result: PrinterDetectionResult = {
+        printers: Array.isArray(data?.printers) ? data.printers : [],
+        defaultPrinter: data?.defaultPrinter || null,
+        lanIp: data?.lanIp,
+        lanIps: Array.isArray(data?.lanIps) ? data.lanIps : undefined,
+        port: data?.port,
+        platform: data?.platform,
+        reachable: true,
+        serverUrl: base.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : ''),
+        error: data?.error
+      };
+      if (result.defaultPrinter || result.printers.length > 0) {
+        return result;
+      }
+      if (!fallbackReachable) {
+        fallbackReachable = result;
+      }
+    } catch (err: any) {
+      lastError = err?.name === 'AbortError'
+        ? `Connection timed out contacting ${base}.`
+        : (err?.message || `Unable to reach ${base}.`);
+    }
   }
 
-  // 3. Fallback: TVSE RP3200 Lite (Standard 80mm Windows driver)
+  if (fallbackReachable) {
+    return fallbackReachable;
+  }
+
   return {
-    printers: [{ name: 'TVSE RP3200 Lite', port: 'USB001', driver: 'TVSE RP3200 Lite', isTvs: true }],
-    defaultPrinter: { name: 'TVSE RP3200 Lite', port: 'USB001', driver: 'TVSE RP3200 Lite', isTvs: true }
+    printers: [],
+    defaultPrinter: null,
+    reachable: false,
+    error: lastError
   };
 };
 
-export const printViaUsbApi = async (printerName: string, base64Bytes: string): Promise<boolean> => {
-  // 1. Try current API_BASE
+export const testLanServerConnection = async (lanServerUrl?: string): Promise<{
+  ok: boolean;
+  health?: LanHealth;
+  printers?: DetectedPrinter[];
+  defaultPrinter?: DetectedPrinter | null;
+  serverUrl: string;
+  error?: string;
+}> => {
+  const apiBase = normalizeLanServerApiBase(lanServerUrl) || API_BASE;
+  const displayUrl = apiBase.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : '');
   try {
-    const res = await fetch(`${API_BASE}/print/usb`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ printerName, base64Bytes })
-    });
-    if (res.ok) return true;
-  } catch {}
+    const healthRes = await fetchWithTimeout(`${apiBase}/health`, { method: 'GET' }, 4000);
+    if (!healthRes.ok) {
+      return { ok: false, serverUrl: displayUrl, error: `Health check failed (HTTP ${healthRes.status})` };
+    }
+    const health: LanHealth = await healthRes.json();
+    const printersRes = await fetchWithTimeout(`${apiBase}/printers`, { method: 'GET' }, 5000);
+    const printerData = printersRes.ok ? await printersRes.json() : { printers: [], defaultPrinter: null };
+    return {
+      ok: true,
+      health,
+      printers: Array.isArray(printerData.printers) ? printerData.printers : [],
+      defaultPrinter: printerData.defaultPrinter || null,
+      serverUrl: displayUrl
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      serverUrl: displayUrl,
+      error: err?.name === 'AbortError'
+        ? `Timed out connecting to ${displayUrl}. Ensure PC server is running and phone is on the same Wi-Fi.`
+        : (err?.message || `Cannot reach ${displayUrl}`)
+    };
+  }
+};
 
-  // 2. If on Cloud website, try local billing PC agent at localhost:5000
-  const isCloud = typeof window !== 'undefined' && 
-    window.location.hostname !== 'localhost' && 
-    window.location.hostname !== '127.0.0.1';
+export const printViaUsbApi = async (
+  printerName: string,
+  base64Bytes: string,
+  lanServerUrl?: string
+): Promise<PrintJobResult> => {
+  const candidates = getPrintApiCandidates(lanServerUrl);
+  let lastError = 'Could not reach LAN print server.';
 
-  if (isCloud) {
+  for (const base of candidates) {
+    const timeoutMs = base.includes('127.0.0.1:5000') ? 2500 : 25000;
+    const serverUrl = base.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : '');
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-      const res = await fetch('http://127.0.0.1:5000/api/print/usb', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ printerName, base64Bytes }),
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-      if (res.ok) return true;
-    } catch {}
+      const res = await fetchWithTimeout(
+        `${base}/print/usb`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ printerName, base64Bytes })
+        },
+        timeoutMs
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
+        return {
+          ok: true,
+          message: data?.message || `Receipt sent to ${printerName || 'printer'}`,
+          jobId: data?.jobId,
+          bytesSent: data?.bytesSent,
+          serverUrl
+        };
+      }
+      lastError = data?.error || `Printer server returned HTTP ${res.status}`;
+    } catch (err: any) {
+      lastError = err?.name === 'AbortError'
+        ? `Print request timed out reaching ${serverUrl}.`
+        : (err?.message || `Cannot connect to ${serverUrl}`);
+    }
   }
 
-  return false;
+  return { ok: false, error: lastError };
+};
+
+export const printViaNetworkApi = async (
+  host: string,
+  port: number,
+  base64Bytes: string,
+  lanServerUrl?: string
+): Promise<PrintJobResult> => {
+  const candidates = getPrintApiCandidates(lanServerUrl);
+  let lastError = 'Could not reach LAN print server to relay network print job.';
+
+  for (const base of candidates) {
+    const timeoutMs = base.includes('127.0.0.1:5000') ? 2500 : 12000;
+    const serverUrl = base.replace(/\/api$/i, '') || (typeof window !== 'undefined' ? window.location.origin : '');
+    try {
+      const res = await fetchWithTimeout(
+        `${base}/print/network`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ host: host.trim(), port: port || 9100, base64Bytes })
+        },
+        timeoutMs
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
+        return {
+          ok: true,
+          message: data?.message || `Receipt sent to LAN printer ${host}:${port || 9100}`,
+          jobId: data?.jobId,
+          bytesSent: data?.bytesSent,
+          serverUrl
+        };
+      }
+      lastError = data?.error || `Network print server returned HTTP ${res.status}`;
+    } catch (err: any) {
+      lastError = err?.name === 'AbortError'
+        ? `Network print request timed out reaching ${serverUrl}.`
+        : (err?.message || `Cannot connect to ${serverUrl}`);
+    }
+  }
+
+  return { ok: false, error: lastError };
 };
 
 
